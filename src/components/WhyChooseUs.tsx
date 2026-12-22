@@ -1,106 +1,39 @@
-import { useRef } from 'react';
+import { motion, useReducedMotion, type Variants } from 'framer-motion';
 import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-  type Variants,
-} from 'framer-motion';
-import SectionHeading from '@/components/SectionHeading';
-import {
-  ABOUT_IMAGES,
-  FEATURES,
-  SERVICES,
-  SHOWCASE_SLIDES,
-} from '@/data/content';
+  ArrowRight,
+  Box,
+  Layers,
+  LayoutGrid,
+  ShieldCheck,
+  Smile,
+  Sparkles,
+} from 'lucide-react';
+import { ABOUT_IMAGES, FEATURES } from '@/data/content';
 import { EASE } from '@/utils/motion';
-import flatsImg from '@/assets/flats.jpg';
-import heelsImg from '@/assets/heels.avif';
 
 const FEATURE_MAP = Object.fromEntries(FEATURES.map((f) => [f.id, f])) as Record<
   (typeof FEATURES)[number]['id'],
   (typeof FEATURES)[number]
 >;
 
-function cardReveal(
-  delay: number,
-  xOffset: number
-): Variants {
+function bentoReveal(delay: number): Variants {
   return {
     hidden: {
       opacity: 0,
-      y: 28,
-      x: xOffset,
-      scale: 0.96,
+      y: 22,
+      scale: 0.98,
     },
     visible: {
       opacity: 1,
       y: 0,
-      x: 0,
       scale: 1,
       transition: {
-        duration: 0.8,
+        duration: 0.55,
         ease: EASE,
         delay,
       },
     },
   };
-}
-
-const wideFeatureReveal: Variants = {
-  hidden: {
-    opacity: 0,
-    y: 32,
-    scale: 0.95,
-    clipPath: 'inset(0 6% 0 6% round 24px)',
-  },
-  visible: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    clipPath: 'inset(0 0% 0 0% round 24px)',
-    transition: {
-      duration: 0.95,
-      ease: EASE,
-      delay: 0.14,
-    },
-  },
-};
-
-interface ParallaxImageProps {
-  src: string;
-  alt: string;
-  className?: string;
-  range?: number;
-}
-
-function ParallaxImage({
-  src,
-  alt,
-  className = '',
-  range = 16,
-}: ParallaxImageProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ['start end', 'end start'],
-  });
-  const y = useTransform(scrollYProgress, [0, 1], [-range, range]);
-
-  return (
-    <div ref={containerRef} className="h-full w-full overflow-hidden">
-      <motion.img
-        src={src}
-        alt={alt}
-        loading="lazy"
-        style={reduce ? undefined : { y }}
-        className={`h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 ${
-          reduce ? '' : 'scale-[1.08]'
-        } ${className}`}
-      />
-    </div>
-  );
 }
 
 export default function WhyChooseUs() {
@@ -113,251 +46,289 @@ export default function WhyChooseUs() {
   const satisfaction = FEATURE_MAP.satisfaction;
   const support = FEATURE_MAP.support;
 
-  const hoverMotion = reduce
+  const hoverCard = reduce
     ? undefined
-    : { y: -5, transition: { duration: 0.35, ease: EASE } };
+    : { y: -4, transition: { duration: 0.25, ease: EASE } };
 
   return (
-    <section id="why-us" className="py-24 sm:py-32">
+    <section id="why-us" className="bg-[#f4f8fa] py-20 sm:py-28">
       <div className="container-x">
-        <SectionHeading
-          eyebrow="Why Choose Us"
-          title="BECAUSE EVERY STEP DESERVES BETTER."
-          description="The principles behind every pair we make — and every conversation we have."
-          align="center"
-        />
-
-        <div className="mt-14 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-12 lg:auto-rows-[minmax(250px,auto)]">
-          {/* 01 — Comfort-Focused Approach (Upper Left, Light) */}
-          <motion.article
-            variants={reduce ? undefined : cardReveal(0.04, -18)}
-            initial={reduce ? false : 'hidden'}
-            whileInView="visible"
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
+          {/* Left Sticky Column */}
+          <motion.div
+            initial={reduce ? { opacity: 1 } : { opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-60px' }}
-            whileHover={hoverMotion}
-            className="group relative flex min-h-[290px] flex-col justify-between overflow-hidden rounded-3xl border border-ink/10 bg-cream p-7 shadow-sm transition-[border-color,box-shadow] duration-500 hover:border-tan/40 hover:shadow-xl sm:p-8 lg:col-span-4"
+            transition={{ duration: reduce ? 0 : 0.5, ease: EASE }}
+            className="lg:col-span-4 lg:sticky lg:top-28 lg:self-start"
           >
-            <div className="relative z-10 max-w-[85%]">
-              <p className="eyebrow inline-block transition-transform duration-300 group-hover:translate-x-1">
-                01 / Ergonomics
+            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#b4533c]">
+              Why Choose Us
+            </p>
+            <h2 className="mt-2.5 font-display text-3xl font-extrabold uppercase leading-[1.06] tracking-tight text-[#0b2e33] sm:text-4xl">
+              Because
+              <br />
+              Every Step
+              <br />
+              Deserves Better.
+            </h2>
+            <p className="mt-4 text-sm leading-relaxed text-[#4f6d72]">
+              The principles behind every pair we make — and every conversation
+              we have.
+            </p>
+
+            {/* Solstice Standard Summary Card */}
+            <div className="mt-7 rounded-2xl border border-[#d6e4e8] bg-[#ebf2f5] p-5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#0b2e33]">
+                  Solstice Standard
+                </span>
+                <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#4f6d72]">
+                  06 Pillars
+                </span>
+              </div>
+              <p className="mt-3 text-xs leading-relaxed text-[#3b5d62]">
+                Built around real movement, breathable material selection, and
+                responsive support from first browse to long-term wear.
               </p>
-              <h3 className="mt-3 font-display text-2xl font-bold leading-[1.12] tracking-tight text-ink transition-transform duration-300 group-hover:-translate-y-0.5 sm:text-[1.65rem]">
+              <div className="mt-4 flex flex-wrap gap-2">
+                <span className="rounded-full border border-[#d6e4e8] bg-white px-3 py-1 text-[11px] font-semibold text-[#0b2e33]">
+                  Full-Grain Leathers
+                </span>
+                <span className="rounded-full border border-[#d6e4e8] bg-white px-3 py-1 text-[11px] font-semibold text-[#0b2e33]">
+                  Breathable Knits
+                </span>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Right Bento Grid */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-8">
+            {/* 01 — Comfort-Focused Approach */}
+            <motion.article
+              variants={reduce ? undefined : bentoReveal(0.05)}
+              initial={reduce ? false : 'hidden'}
+              whileInView="visible"
+              viewport={{ once: true, margin: '-50px' }}
+              whileHover={hoverCard}
+              className="group relative overflow-hidden rounded-2xl border border-[#d6e4e8] bg-white p-6 transition-shadow duration-300 hover:border-[#0b2e33]/35 hover:shadow-[0_14px_30px_rgba(11,46,51,0.06)]"
+            >
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute right-5 top-2 font-display text-4xl font-extrabold text-[#0b2e33]/[0.05] transition-transform duration-300 group-hover:scale-105"
+              >
+                01
+              </span>
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#d6e4e8] bg-[#f7fafb] text-[#0b2e33] transition-colors duration-300 group-hover:bg-[#0b2e33] group-hover:text-white">
+                  <Layers className="h-4 w-4" strokeWidth={1.8} />
+                </div>
+                <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#4f6d72]">
+                  01 / Ergonomics
+                </span>
+              </div>
+              <h3 className="mt-5 font-display text-lg font-bold tracking-tight text-[#0b2e33]">
                 {comfort.title}
               </h3>
-              <p className="mt-3 text-sm leading-[1.65] text-ink-muted">
+              <p className="mt-2 text-xs leading-relaxed text-[#4f6d72]">
                 {comfort.description}
               </p>
-            </div>
+            </motion.article>
 
-            <div className="relative mt-6 h-36 w-full overflow-hidden rounded-2xl bg-cream-deep/60">
-              <img
-                src={flatsImg}
-                alt="Tan strapped flat sandals designed for effortless everyday comfort"
-                loading="lazy"
-                className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
-              />
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/15 via-transparent to-transparent"
-              />
-            </div>
-          </motion.article>
-
-          {/* 02 — Modern Designs (Upper Center, Neutral) */}
-          <motion.article
-            variants={reduce ? undefined : cardReveal(0.1, 18)}
-            initial={reduce ? false : 'hidden'}
-            whileInView="visible"
-            viewport={{ once: true, margin: '-60px' }}
-            whileHover={hoverMotion}
-            className="group relative flex min-h-[290px] flex-col justify-between overflow-hidden rounded-3xl border border-ink/5 bg-cream-deep p-7 shadow-sm transition-[border-color,box-shadow] duration-500 hover:border-tan/40 hover:shadow-xl sm:p-8 lg:col-span-4"
-          >
-            <div className="relative z-10">
-              <p className="eyebrow inline-block transition-transform duration-300 group-hover:translate-x-1">
-                02 / Silhouette
-              </p>
-              <h3 className="mt-3 font-display text-2xl font-bold leading-[1.12] tracking-tight text-ink transition-transform duration-300 group-hover:-translate-y-0.5 sm:text-[1.65rem]">
+            {/* 02 — Modern Designs */}
+            <motion.article
+              variants={reduce ? undefined : bentoReveal(0.1)}
+              initial={reduce ? false : 'hidden'}
+              whileInView="visible"
+              viewport={{ once: true, margin: '-50px' }}
+              whileHover={hoverCard}
+              className="group relative overflow-hidden rounded-2xl border border-[#d6e4e8] bg-[#ebf2f5] p-6 transition-shadow duration-300 hover:border-[#0b2e33]/35 hover:shadow-[0_14px_30px_rgba(11,46,51,0.06)]"
+            >
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute right-5 top-2 font-display text-4xl font-extrabold text-[#0b2e33]/[0.05] transition-transform duration-300 group-hover:scale-105"
+              >
+                02
+              </span>
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#d6e4e8] bg-white text-[#0b2e33] transition-colors duration-300 group-hover:bg-[#0b2e33] group-hover:text-white">
+                  <Sparkles className="h-4 w-4" strokeWidth={1.8} />
+                </div>
+                <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#4f6d72]">
+                  02 / Silhouette
+                </span>
+              </div>
+              <h3 className="mt-5 font-display text-lg font-bold tracking-tight text-[#0b2e33]">
                 {design.title}
               </h3>
-              <p className="mt-3 text-sm leading-[1.65] text-ink-muted">
+              <p className="mt-2 text-xs leading-relaxed text-[#4f6d72]">
                 {design.description}
               </p>
-            </div>
+            </motion.article>
 
-            <div className="relative mt-6 h-36 w-full overflow-hidden rounded-2xl bg-cream">
-              <img
-                src={SERVICES[2].image}
-                alt={SERVICES[2].alt}
-                loading="lazy"
-                className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
-              />
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-ink/10 via-transparent to-tan/10"
-              />
-            </div>
-          </motion.article>
+            {/* 03 — Quality Materials (Wide Dark Feature Card) */}
+            <motion.article
+              variants={reduce ? undefined : bentoReveal(0.15)}
+              initial={reduce ? false : 'hidden'}
+              whileInView="visible"
+              viewport={{ once: true, margin: '-50px' }}
+              whileHover={hoverCard}
+              className="group relative grid overflow-hidden rounded-2xl border border-[#0b2e33] bg-[#0b2e33] sm:col-span-2 sm:grid-cols-12"
+            >
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute right-5 top-2 z-20 font-display text-4xl font-extrabold text-white/10 transition-transform duration-300 group-hover:scale-105"
+              >
+                03
+              </span>
 
-          {/* 06 — Reliable Business Support (Tall Right Card, Dark) */}
-          <motion.article
-            variants={reduce ? undefined : cardReveal(0.18, 22)}
-            initial={reduce ? false : 'hidden'}
-            whileInView="visible"
-            viewport={{ once: true, margin: '-60px' }}
-            whileHover={hoverMotion}
-            className="group relative flex min-h-[340px] flex-col justify-end overflow-hidden rounded-3xl border border-ink bg-ink p-7 shadow-sm transition-[border-color,box-shadow] duration-500 hover:border-tan-light/30 hover:shadow-2xl sm:p-8 md:col-span-2 lg:col-span-4 lg:row-span-2 lg:min-h-full"
-          >
-            <div className="absolute inset-0">
-              <ParallaxImage
-                src={SHOWCASE_SLIDES[0].image}
-                alt={SHOWCASE_SLIDES[0].alt}
-                range={18}
-              />
-              <div
-                aria-hidden
-                className="absolute inset-0 bg-gradient-to-t from-ink via-ink/75 to-ink/25 transition-opacity duration-500 group-hover:opacity-95"
-              />
-            </div>
+              <div className="relative z-10 flex flex-col justify-between p-6 sm:col-span-7 sm:p-7">
+                <div>
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-[#83c5be]">
+                      <ShieldCheck className="h-4 w-4" strokeWidth={1.8} />
+                    </div>
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#83c5be]">
+                      03 / Craftsmanship
+                    </span>
+                  </div>
 
-            <div className="relative z-10 mt-auto pt-36 lg:pt-0">
-              <p className="inline-block text-[11px] font-semibold uppercase tracking-mega text-tan-light transition-transform duration-300 group-hover:translate-x-1">
-                06 / Partnership
-              </p>
-              <h3 className="mt-3 font-display text-2xl font-bold leading-[1.12] tracking-tight text-cream transition-transform duration-300 group-hover:-translate-y-0.5 sm:text-3xl">
-                {support.title}
-              </h3>
-              <p className="mt-3 text-sm leading-[1.7] text-cream/75">
-                {support.description}
-              </p>
-              <div className="mt-6 flex items-center gap-3 border-t border-cream/15 pt-4 text-xs font-medium uppercase tracking-[0.18em] text-tan-light">
-                <span>Retail &amp; Bulk Enquiries</span>
-                <span className="h-px flex-1 bg-cream/15 transition-colors duration-300 group-hover:bg-tan-light/40" />
-              </div>
-            </div>
-          </motion.article>
+                  <h3 className="mt-5 font-display text-xl font-bold tracking-tight text-white">
+                    {quality.title}
+                  </h3>
+                  <p className="mt-2 max-w-md text-xs leading-relaxed text-white/75">
+                    {quality.description}
+                  </p>
+                </div>
 
-          {/* 03 — Quality Materials (Wide Horizontal Feature Card, Dark) */}
-          <motion.article
-            variants={reduce ? undefined : wideFeatureReveal}
-            initial={reduce ? false : 'hidden'}
-            whileInView="visible"
-            viewport={{ once: true, margin: '-60px' }}
-            whileHover={hoverMotion}
-            className="group relative grid min-h-[300px] overflow-hidden rounded-3xl border border-ink-soft bg-ink shadow-sm transition-[border-color,box-shadow] duration-500 hover:border-tan-light/30 hover:shadow-2xl md:col-span-2 lg:col-span-8 lg:grid-cols-12"
-          >
-            <div
-              aria-hidden
-              className="pointer-events-none absolute -left-20 -top-20 h-64 w-64 rounded-full bg-tan/15 blur-3xl transition-opacity duration-700 group-hover:opacity-90"
-            />
-
-            <div className="relative z-10 flex flex-col justify-between p-7 sm:p-9 lg:col-span-6">
-              <div>
-                <p className="inline-block text-[11px] font-semibold uppercase tracking-mega text-tan-light transition-transform duration-300 group-hover:translate-x-1">
-                  03 / Craftsmanship
-                </p>
-                <h3 className="mt-3 font-display text-2xl font-bold leading-[1.1] tracking-tight text-cream transition-transform duration-300 group-hover:-translate-y-0.5 sm:text-3xl lg:text-[2rem]">
-                  {quality.title}
-                </h3>
-                <p className="mt-4 text-sm leading-[1.7] text-cream/75 sm:text-[15px]">
-                  {quality.description}
-                </p>
+                <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-white/10 pt-4 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/80">
+                  <span>Full-Grain Leathers</span>
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#e29578]" />
+                  <span>Breathable Knits</span>
+                </div>
               </div>
 
-              <div className="mt-8 flex items-center gap-6 border-t border-cream/10 pt-5 text-xs uppercase tracking-[0.2em] text-tan-light/90">
-                <span>Full-Grain Leathers</span>
-                <span className="h-1 w-1 rounded-full bg-tan" />
-                <span>Breathable Knits</span>
+              <div className="relative min-h-[180px] overflow-hidden sm:col-span-5 sm:min-h-full">
+                <img
+                  src={ABOUT_IMAGES[0].src}
+                  alt={ABOUT_IMAGES[0].alt}
+                  loading="lazy"
+                  className="h-full w-full object-cover opacity-55 transition-transform duration-700 ease-out group-hover:scale-105"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b2e33] via-[#0b2e33]/40 to-transparent sm:bg-gradient-to-r sm:from-[#0b2e33] sm:via-[#0b2e33]/55 sm:to-transparent"
+                />
               </div>
-            </div>
+            </motion.article>
 
-            <div className="relative min-h-[220px] overflow-hidden lg:col-span-6 lg:min-h-full">
-              <ParallaxImage
-                src={ABOUT_IMAGES[0].src}
-                alt={ABOUT_IMAGES[0].alt}
-                range={14}
-              />
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-transparent lg:bg-gradient-to-r lg:from-ink lg:via-ink/20 lg:to-transparent"
-              />
-            </div>
-          </motion.article>
-
-          {/* 04 — Wide Product Selection (Lower Left Medium Card, Neutral) */}
-          <motion.article
-            variants={reduce ? undefined : cardReveal(0.16, -18)}
-            initial={reduce ? false : 'hidden'}
-            whileInView="visible"
-            viewport={{ once: true, margin: '-60px' }}
-            whileHover={hoverMotion}
-            className="group relative flex min-h-[280px] flex-col justify-between gap-6 overflow-hidden rounded-3xl border border-ink/5 bg-cream-deep/85 p-7 shadow-sm transition-[border-color,box-shadow] duration-500 hover:border-tan/40 hover:shadow-xl sm:flex-row sm:items-center sm:p-8 lg:col-span-6"
-          >
-            <div className="relative z-10 flex-1">
-              <p className="eyebrow inline-block transition-transform duration-300 group-hover:translate-x-1">
-                04 / Curated Range
-              </p>
-              <h3 className="mt-3 font-display text-2xl font-bold leading-[1.12] tracking-tight text-ink transition-transform duration-300 group-hover:-translate-y-0.5 sm:text-[1.75rem]">
+            {/* 04 — Wide Product Selection */}
+            <motion.article
+              variants={reduce ? undefined : bentoReveal(0.2)}
+              initial={reduce ? false : 'hidden'}
+              whileInView="visible"
+              viewport={{ once: true, margin: '-50px' }}
+              whileHover={hoverCard}
+              className="group relative overflow-hidden rounded-2xl border border-[#d6e4e8] bg-[#ebf2f5] p-6 transition-shadow duration-300 hover:border-[#0b2e33]/35 hover:shadow-[0_14px_30px_rgba(11,46,51,0.06)]"
+            >
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute right-5 top-2 font-display text-4xl font-extrabold text-[#0b2e33]/[0.05] transition-transform duration-300 group-hover:scale-105"
+              >
+                04
+              </span>
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#d6e4e8] bg-white text-[#0b2e33] transition-colors duration-300 group-hover:bg-[#0b2e33] group-hover:text-white">
+                  <LayoutGrid className="h-4 w-4" strokeWidth={1.8} />
+                </div>
+                <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#4f6d72]">
+                  04 / Curated Range
+                </span>
+              </div>
+              <h3 className="mt-5 font-display text-lg font-bold tracking-tight text-[#0b2e33]">
                 {selection.title}
               </h3>
-              <p className="mt-3 text-sm leading-[1.65] text-ink-muted">
+              <p className="mt-2 text-xs leading-relaxed text-[#4f6d72]">
                 {selection.description}
               </p>
-            </div>
+            </motion.article>
 
-            <div className="relative flex h-44 w-full shrink-0 gap-3 sm:h-52 sm:w-48 lg:w-52">
-              <div className="h-full w-1/2 overflow-hidden rounded-2xl bg-cream shadow-sm">
-                <img
-                  src={heelsImg}
-                  alt="Sculpted women heels for evening and occasion wear"
-                  loading="lazy"
-                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                />
+            {/* 05 — Customer Satisfaction */}
+            <motion.article
+              variants={reduce ? undefined : bentoReveal(0.25)}
+              initial={reduce ? false : 'hidden'}
+              whileInView="visible"
+              viewport={{ once: true, margin: '-50px' }}
+              whileHover={hoverCard}
+              className="group relative overflow-hidden rounded-2xl border border-[#d6e4e8] bg-white p-6 transition-shadow duration-300 hover:border-[#0b2e33]/35 hover:shadow-[0_14px_30px_rgba(11,46,51,0.06)]"
+            >
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute right-5 top-2 font-display text-4xl font-extrabold text-[#0b2e33]/[0.05] transition-transform duration-300 group-hover:scale-105"
+              >
+                05
+              </span>
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#d6e4e8] bg-[#f7fafb] text-[#0b2e33] transition-colors duration-300 group-hover:bg-[#0b2e33] group-hover:text-white">
+                  <Smile className="h-4 w-4" strokeWidth={1.8} />
+                </div>
+                <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#4f6d72]">
+                  05 / Experience
+                </span>
               </div>
-              <div className="mt-4 h-[calc(100%-1rem)] w-1/2 overflow-hidden rounded-2xl bg-cream shadow-sm transition-transform duration-500 ease-out group-hover:-translate-y-1">
-                <img
-                  src={SERVICES[0].image}
-                  alt={SERVICES[0].alt}
-                  loading="lazy"
-                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                />
-              </div>
-            </div>
-          </motion.article>
-
-          {/* 05 — Customer Satisfaction (Lower Right Medium Card, Light) */}
-          <motion.article
-            variants={reduce ? undefined : cardReveal(0.22, 18)}
-            initial={reduce ? false : 'hidden'}
-            whileInView="visible"
-            viewport={{ once: true, margin: '-60px' }}
-            whileHover={hoverMotion}
-            className="group relative flex min-h-[280px] flex-col justify-between gap-6 overflow-hidden rounded-3xl border border-ink/10 bg-cream p-7 shadow-sm transition-[border-color,box-shadow] duration-500 hover:border-tan/40 hover:shadow-xl sm:flex-row sm:items-center sm:p-8 lg:col-span-6"
-          >
-            <div className="relative z-10 flex-1">
-              <p className="eyebrow inline-block transition-transform duration-300 group-hover:translate-x-1">
-                05 / Experience
-              </p>
-              <h3 className="mt-3 font-display text-2xl font-bold leading-[1.12] tracking-tight text-ink transition-transform duration-300 group-hover:-translate-y-0.5 sm:text-[1.75rem]">
+              <h3 className="mt-5 font-display text-lg font-bold tracking-tight text-[#0b2e33]">
                 {satisfaction.title}
               </h3>
-              <p className="mt-3 text-sm leading-[1.65] text-ink-muted">
+              <p className="mt-2 text-xs leading-relaxed text-[#4f6d72]">
                 {satisfaction.description}
               </p>
-            </div>
+            </motion.article>
 
-            <div className="relative h-44 w-full shrink-0 overflow-hidden rounded-2xl bg-cream-deep sm:h-52 sm:w-48 lg:w-52">
-              <img
-                src={SHOWCASE_SLIDES[3].image}
-                alt={SHOWCASE_SLIDES[3].alt}
-                loading="lazy"
-                className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-              />
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/20 via-transparent to-transparent"
-              />
-            </div>
-          </motion.article>
+            {/* 06 — Reliable Business Support (Wide Dark Banner) */}
+            <motion.article
+              variants={reduce ? undefined : bentoReveal(0.3)}
+              initial={reduce ? false : 'hidden'}
+              whileInView="visible"
+              viewport={{ once: true, margin: '-50px' }}
+              whileHover={hoverCard}
+              className="group relative flex flex-col justify-between gap-5 overflow-hidden rounded-2xl border border-[#0b2e33] bg-[#0b2e33] p-6 sm:col-span-2 sm:flex-row sm:items-center sm:p-7"
+            >
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute right-5 top-1 font-display text-4xl font-extrabold text-white/[0.06] transition-transform duration-300 group-hover:scale-105"
+              >
+                06
+              </span>
+
+              <div className="flex items-start gap-4">
+                <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-[#83c5be]">
+                  <Box className="h-4 w-4" strokeWidth={1.8} />
+                </div>
+                <div>
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#83c5be]">
+                    06 / Partnership
+                  </p>
+                  <h3 className="mt-1.5 font-display text-lg font-bold tracking-tight text-white">
+                    {support.title}
+                  </h3>
+                  <p className="mt-1.5 max-w-md text-xs leading-relaxed text-white/75">
+                    {support.description}
+                  </p>
+                </div>
+              </div>
+
+              <a
+                href="#contact"
+                className="relative z-10 inline-flex shrink-0 items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-white/90 transition-colors hover:text-[#83c5be]"
+              >
+                <span>Retail &amp; Bulk Enquiries</span>
+                <ArrowRight
+                  className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1"
+                  strokeWidth={2}
+                />
+              </a>
+            </motion.article>
+          </div>
         </div>
       </div>
     </section>

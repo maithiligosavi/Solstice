@@ -4,6 +4,7 @@ export interface User {
   email: string;
   phone: string;
   role: 'customer' | 'admin';
+  is_active: boolean;
   created_at: string;
 }
 
@@ -36,6 +37,8 @@ export interface DashboardStats {
     totalEnquiries: number;
     newEnquiries: number;
     enquiriesThisMonth: number;
+    totalOrders?: number;
+    pendingOrders?: number;
   };
   statusCounts: Record<EnquiryStatus, number>;
   trends: {
@@ -97,6 +100,7 @@ async function request<T>(
   options: RequestInit = {}
 ): Promise<T> {
   const response = await fetch(`${API_BASE}${path}`, {
+    cache: 'no-store',
     ...options,
     credentials: 'include',
     headers: {
@@ -207,9 +211,29 @@ export function fetchAdminDashboardStats() {
 export interface AdminUsersQuery {
   search?: string;
   dateFilter?: 'all' | 'today' | '7d' | '30d' | 'this_month';
+  role?: 'all' | 'customer' | 'admin';
+  status?: 'all' | 'active' | 'inactive';
   sort?: 'newest' | 'oldest';
   page?: number;
   limit?: number;
+}
+
+export interface AdminCreateUserPayload {
+  fullName: string;
+  email: string;
+  phone: string;
+  password: string;
+  role: 'customer' | 'admin';
+  isActive?: boolean;
+}
+
+export interface AdminUpdateUserPayload {
+  fullName: string;
+  email: string;
+  phone: string;
+  role: 'customer' | 'admin';
+  password?: string;
+  isActive?: boolean;
 }
 
 export function fetchAdminUsers(params: AdminUsersQuery = {}) {
@@ -221,6 +245,8 @@ export function fetchAdminUsers(params: AdminUsersQuery = {}) {
     `/api/admin/users${buildQuery({
       search: params.search,
       dateFilter: params.dateFilter,
+      role: params.role,
+      status: params.status,
       sort: params.sort,
       page: params.page,
       limit: params.limit,
@@ -233,6 +259,36 @@ export function fetchAdminUserById(id: number) {
   return request<{ success: boolean; user: AdminUser }>(
     `/api/admin/users/${id}`,
     { method: 'GET' }
+  );
+}
+
+export function createAdminUser(payload: AdminCreateUserPayload) {
+  return request<{ success: boolean; message: string; user: AdminUser }>(
+    '/api/admin/users',
+    {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+export function updateAdminUser(id: number, payload: AdminUpdateUserPayload) {
+  return request<{ success: boolean; message: string; user: AdminUser }>(
+    `/api/admin/users/${id}`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+export function updateAdminUserStatus(id: number, isActive: boolean) {
+  return request<{ success: boolean; message: string; user: AdminUser }>(
+    `/api/admin/users/${id}/status`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify({ isActive }),
+    }
   );
 }
 
@@ -399,4 +455,132 @@ export function clearCartItems() {
   return request<CartResponse>('/api/cart', {
     method: 'DELETE',
   });
+}
+
+// ============================================================================
+// Orders & Admin Order Management
+// ============================================================================
+
+export type OrderStatus =
+  | 'Pending'
+  | 'Processing'
+  | 'Shipped'
+  | 'Delivered'
+  | 'Cancelled';
+
+export type PaymentStatus = 'Pending' | 'Paid' | 'Failed' | 'Refunded';
+
+export interface OrderItem {
+  id: number;
+  order_id: number;
+  product_id: number | null;
+  product_name: string;
+  product_image: string;
+  selected_size: string;
+  quantity: number;
+  unit_price: number;
+  original_unit_price: number | null;
+  line_total: number;
+  created_at: string;
+}
+
+export interface Order {
+  id: number;
+  order_number: string;
+  user_id: number;
+  customer_name: string;
+  customer_email: string;
+  customer_phone: string;
+  shipping_address: string;
+  delivery_notes: string | null;
+  subtotal: number;
+  discount_amount: number;
+  shipping_charge: number;
+  total_amount: number;
+  payment_method: string;
+  payment_status: PaymentStatus;
+  transaction_id: string | null;
+  order_status: OrderStatus;
+  created_at: string;
+  updated_at: string;
+  item_count: number;
+  items: OrderItem[];
+}
+
+export interface PlaceOrderPayload {
+  shippingAddress: string;
+  phone?: string;
+  deliveryNotes?: string;
+  paymentMethod?: 'Cash on Delivery';
+}
+
+export function placeOrder(payload: PlaceOrderPayload) {
+  return request<{ success: boolean; message: string; order: Order }>(
+    '/api/orders',
+    {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+export function fetchMyOrders(page = 1, limit = 10) {
+  return request<{
+    success: boolean;
+    orders: Order[];
+    pagination: PaginationMeta;
+  }>(`/api/orders${buildQuery({ page, limit })}`, { method: 'GET' });
+}
+
+export function fetchMyOrderById(id: number) {
+  return request<{ success: boolean; order: Order }>(`/api/orders/${id}`, {
+    method: 'GET',
+  });
+}
+
+export interface AdminOrdersQuery {
+  search?: string;
+  orderStatus?: 'all' | OrderStatus;
+  paymentStatus?: 'all' | PaymentStatus;
+  dateFilter?: 'all' | 'today' | '7d' | '30d' | 'this_month';
+  sort?: 'newest' | 'oldest';
+  page?: number;
+  limit?: number;
+}
+
+export function fetchAdminOrders(params: AdminOrdersQuery = {}) {
+  return request<{
+    success: boolean;
+    orders: Order[];
+    statusCounts: Record<'all' | OrderStatus, number>;
+    pagination: PaginationMeta;
+  }>(
+    `/api/admin/orders${buildQuery({
+      search: params.search,
+      orderStatus: params.orderStatus,
+      paymentStatus: params.paymentStatus,
+      dateFilter: params.dateFilter,
+      sort: params.sort,
+      page: params.page,
+      limit: params.limit,
+    })}`,
+    { method: 'GET' }
+  );
+}
+
+export function fetchAdminOrderById(id: number) {
+  return request<{ success: boolean; order: Order }>(
+    `/api/admin/orders/${id}`,
+    { method: 'GET' }
+  );
+}
+
+export function updateAdminOrderStatus(id: number, orderStatus: OrderStatus) {
+  return request<{ success: boolean; message: string; order: Order }>(
+    `/api/admin/orders/${id}/status`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify({ orderStatus }),
+    }
+  );
 }

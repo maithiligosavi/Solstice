@@ -19,6 +19,7 @@ import { ToastProvider } from '@/context/ToastContext';
 import { fetchAdminDashboardStats } from '@/lib/api';
 import AdminDashboardPage from '@/pages/admin/AdminDashboardPage';
 import AdminEnquiriesPage from '@/pages/admin/AdminEnquiriesPage';
+import AdminOrdersPage from '@/pages/admin/AdminOrdersPage';
 import AdminUsersPage from '@/pages/admin/AdminUsersPage';
 import AboutPage from '@/pages/AboutPage';
 import CartPage from '@/pages/CartPage';
@@ -49,6 +50,7 @@ function normalizePath(pathname: string) {
     cleaned === '/services' ||
     cleaned === '/contact' ||
     cleaned === '/admin' ||
+    cleaned === '/admin/orders' ||
     cleaned === '/admin/users' ||
     cleaned === '/admin/enquiries'
   ) {
@@ -68,9 +70,13 @@ const ADMIN_PAGE_META: Record<string, { title: string; subtitle: string }> = {
     title: 'Dashboard Overview',
     subtitle: 'Live business metrics, user growth, and enquiry activity',
   },
+  '/admin/orders': {
+    title: 'Order Management',
+    subtitle: 'View customer orders, payment records, delivery details, and update fulfillment status',
+  },
   '/admin/users': {
     title: 'User Management',
-    subtitle: 'Search, filter, and inspect registered customer accounts',
+    subtitle: 'Create, edit, search, and manage user roles and account status',
   },
   '/admin/enquiries': {
     title: 'Enquiry Management',
@@ -125,7 +131,9 @@ function AdminShell({
         newEnquiriesCount={newEnquiriesCount}
         onNavigate={onNavigate}
       >
-        {currentPath === '/admin/users' ? (
+        {currentPath === '/admin/orders' ? (
+          <AdminOrdersPage />
+        ) : currentPath === '/admin/users' ? (
           <AdminUsersPage />
         ) : currentPath === '/admin/enquiries' ? (
           <AdminEnquiriesPage
@@ -153,11 +161,18 @@ function AppRouter() {
     normalizePath(window.location.pathname)
   );
   const [loginNotice, setLoginNotice] = useState<string | null>(null);
+  const [redirectAfterLogin, setRedirectAfterLogin] = useState<string | null>(
+    null
+  );
 
   useEffect(() => {
     const onPopState = () => {
-      setCurrentPath(normalizePath(window.location.pathname));
+      const nextPath = normalizePath(window.location.pathname);
+      setCurrentPath(nextPath);
       setLoginNotice(null);
+      if (nextPath !== '/login' && nextPath !== '/register') {
+        setRedirectAfterLogin(null);
+      }
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
@@ -168,7 +183,7 @@ function AppRouter() {
       path: string,
       hash?: string,
       notice?: string,
-      options?: { replace?: boolean }
+      options?: { replace?: boolean; redirectTo?: string }
     ) => {
       const normalized = normalizePath(path);
       const targetUrl = hash ? `${normalized}${hash}` : normalized;
@@ -181,6 +196,11 @@ function AppRouter() {
       }
       setCurrentPath(normalized);
       setLoginNotice(notice ?? null);
+      if (options?.redirectTo) {
+        setRedirectAfterLogin(normalizePath(options.redirectTo));
+      } else if (normalized !== '/login' && normalized !== '/register') {
+        setRedirectAfterLogin(null);
+      }
 
       if (hash) {
         requestAnimationFrame(() => {
@@ -196,35 +216,40 @@ function AppRouter() {
     []
   );
 
-  // Redirect authenticated users away from /login or /register to /
+  // Redirect authenticated users away from /login or /register
   useEffect(() => {
     if (
       !isLoading &&
       isAuthenticated &&
       (currentPath === '/login' || currentPath === '/register')
     ) {
-      navigate('/', undefined, undefined, { replace: true });
+      const destination = redirectAfterLogin || '/';
+      setRedirectAfterLogin(null);
+      navigate(destination, undefined, undefined, { replace: true });
     }
-  }, [isLoading, isAuthenticated, currentPath, navigate]);
+  }, [isLoading, isAuthenticated, currentPath, redirectAfterLogin, navigate]);
 
   const redirectToLogin = useCallback(() => {
-    navigate('/login', undefined, undefined, { replace: true });
-  }, [navigate]);
-
-  // Never render protected content while checking auth
-  if (isLoading) {
-    return <AuthLoadingScreen />;
-  }
+    const target =
+      currentPath !== '/login' && currentPath !== '/register'
+        ? currentPath
+        : undefined;
+    navigate('/login', undefined, undefined, {
+      replace: true,
+      redirectTo: target,
+    });
+  }, [currentPath, navigate]);
 
   // Public authentication routes (only accessible when unauthenticated)
   if (currentPath === '/login') {
-    if (isAuthenticated) {
+    if (isLoading || isAuthenticated) {
       return <AuthLoadingScreen />;
     }
     return (
       <LoginPage
         onNavigate={navigate}
         notice={loginNotice}
+        redirectTo={redirectAfterLogin}
         connectionError={connectionError}
         onRetryConnection={() => void refreshUser()}
       />
@@ -232,68 +257,69 @@ function AppRouter() {
   }
 
   if (currentPath === '/register') {
-    if (isAuthenticated) {
+    if (isLoading || isAuthenticated) {
       return <AuthLoadingScreen />;
     }
     return <RegisterPage onNavigate={navigate} />;
   }
 
-  // If backend is unreachable on a protected route, show the retry screen
-  if (connectionError && !isAuthenticated) {
+  if (currentPath.startsWith('/admin')) {
     return (
-      <AuthLoadingScreen
-        connectionError={connectionError}
-        onRetry={() => void refreshUser()}
-      />
+      <ProtectedRoute
+        allowedRoles={['admin']}
+        onRedirectToLogin={redirectToLogin}
+        unauthorizedFallback={<UnauthorizedPage onNavigate={navigate} />}
+      >
+        <AdminShell currentPath={currentPath} onNavigate={navigate} />
+      </ProtectedRoute>
     );
   }
 
-  // All other routes require authentication
   return (
-    <ProtectedRoute onRedirectToLogin={redirectToLogin}>
-      {currentPath.startsWith('/admin') ? (
-        <AdminShell currentPath={currentPath} onNavigate={navigate} />
-      ) : (
-        <div className="min-h-screen overflow-x-clip bg-cream">
-          <Header currentPath={currentPath} onNavigate={navigate} />
-          <main>
-            {currentPath === '/profile' ? (
-              <ProfilePage onNavigate={navigate} />
-            ) : currentPath === '/shop' ? (
-              <ShopPage onNavigate={navigate} />
-            ) : currentPath === '/about' ? (
-              <AboutPage onNavigate={navigate} />
-            ) : currentPath === '/why-choose-us' ? (
-              <WhyChooseUsPage onNavigate={navigate} />
-            ) : currentPath === '/services' ? (
-              <ServicesPage onNavigate={navigate} />
-            ) : currentPath === '/contact' ? (
-              <ContactPage onNavigate={navigate} />
-            ) : currentPath.startsWith('/product/') ? (
-              <ProductDetailsPage
-                slugOrId={currentPath.slice('/product/'.length)}
-                onNavigate={navigate}
-              />
-            ) : currentPath === '/cart' ? (
-              <CartPage onNavigate={navigate} />
-            ) : currentPath === '/checkout' ? (
-              <CheckoutPage onNavigate={navigate} />
-            ) : (
-              <>
-                <Hero />
-                <Marquee />
-                <About />
-                <Services />
-                <WhyChooseUs />
-                <Showcase />
-                <Contact />
-              </>
-            )}
-          </main>
-          <Footer onNavigate={navigate} />
-        </div>
-      )}
-    </ProtectedRoute>
+    <div className="min-h-screen overflow-x-clip bg-cream">
+      <Header currentPath={currentPath} onNavigate={navigate} />
+      <main>
+        {currentPath === '/profile' ? (
+          <ProtectedRoute onRedirectToLogin={redirectToLogin}>
+            <ProfilePage onNavigate={navigate} />
+          </ProtectedRoute>
+        ) : currentPath === '/shop' ? (
+          <ShopPage onNavigate={navigate} />
+        ) : currentPath === '/about' ? (
+          <AboutPage onNavigate={navigate} />
+        ) : currentPath === '/why-choose-us' ? (
+          <WhyChooseUsPage onNavigate={navigate} />
+        ) : currentPath === '/services' ? (
+          <ServicesPage onNavigate={navigate} />
+        ) : currentPath === '/contact' ? (
+          <ContactPage onNavigate={navigate} />
+        ) : currentPath.startsWith('/product/') ? (
+          <ProductDetailsPage
+            slugOrId={currentPath.slice('/product/'.length)}
+            onNavigate={navigate}
+          />
+        ) : currentPath === '/cart' ? (
+          <ProtectedRoute onRedirectToLogin={redirectToLogin}>
+            <CartPage onNavigate={navigate} />
+          </ProtectedRoute>
+        ) : currentPath === '/checkout' ? (
+          <ProtectedRoute onRedirectToLogin={redirectToLogin}>
+            <CheckoutPage onNavigate={navigate} />
+          </ProtectedRoute>
+        ) : (
+          <>
+            <Hero />
+            <Marquee />
+            <About />
+            <Services />
+            <WhyChooseUs />
+            <Showcase />
+            <Contact />
+          </>
+        )}
+      </main>
+      <Footer onNavigate={navigate} />
+    </div>
   );
 }
 

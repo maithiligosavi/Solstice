@@ -5,17 +5,22 @@ import { useAuth } from '@/context/AuthContext';
 interface ProtectedRouteProps {
   children: ReactNode;
   onRedirectToLogin: () => void;
+  allowedRoles?: Array<'customer' | 'admin'>;
+  unauthorizedFallback?: ReactNode;
 }
 
 /**
- * Centralized authentication guard.
- * Never renders protected children while loading or when unauthenticated.
+ * Centralized authentication and role-based access guard.
+ * Never renders protected children while loading, unauthenticated, or unauthorized.
  */
 export default function ProtectedRoute({
   children,
   onRedirectToLogin,
+  allowedRoles,
+  unauthorizedFallback = null,
 }: ProtectedRouteProps) {
-  const { isAuthenticated, isLoading, connectionError, refreshUser } = useAuth();
+  const { user, isAuthenticated, isLoading, connectionError, refreshUser } =
+    useAuth();
 
   useEffect(() => {
     if (!isLoading && !connectionError && !isAuthenticated) {
@@ -36,8 +41,12 @@ export default function ProtectedRoute({
     );
   }
 
-  if (!isAuthenticated) {
+  if (!isAuthenticated || !user) {
     return <AuthLoadingScreen />;
+  }
+
+  if (allowedRoles && !allowedRoles.includes(user.role)) {
+    return <>{unauthorizedFallback}</>;
   }
 
   return <>{children}</>;

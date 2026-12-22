@@ -13,6 +13,7 @@ import {
   Tag,
 } from 'lucide-react';
 import Breadcrumb from '@/components/Breadcrumb';
+import { useAuth } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
 import { useToast } from '@/context/ToastContext';
 import {
@@ -32,7 +33,12 @@ import { EASE } from '@/utils/motion';
 
 interface ProductDetailsPageProps {
   slugOrId: string;
-  onNavigate: (path: string) => void;
+  onNavigate: (
+    path: string,
+    hash?: string,
+    notice?: string,
+    options?: { replace?: boolean; redirectTo?: string }
+  ) => void;
 }
 
 function resolveProductGallery(rawImage: string): string[] {
@@ -58,6 +64,7 @@ export default function ProductDetailsPage({
   onNavigate,
 }: ProductDetailsPageProps) {
   const reduce = useReducedMotion();
+  const { isAuthenticated } = useAuth();
   const { addToCart } = useCart();
   const { showToast } = useToast();
 
@@ -171,6 +178,16 @@ export default function ProductDetailsPage({
 
   const handleAddToCart = async () => {
     if (!product || isOutOfStock || isAdding) return;
+
+    if (!isAuthenticated) {
+      onNavigate(
+        '/login',
+        undefined,
+        'Please sign in to add items to your cart.',
+        { redirectTo: getProductPath(product) }
+      );
+      return;
+    }
 
     if (product.sizes.length > 0 && !selectedSize) {
       setSizeError(true);

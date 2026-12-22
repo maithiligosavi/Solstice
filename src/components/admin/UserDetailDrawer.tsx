@@ -1,10 +1,13 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
+  Activity,
   Calendar,
   Hash,
   Mail,
   MessageSquareText,
+  Pencil,
   Phone,
+  Power,
   ShieldCheck,
   User as UserIcon,
   X,
@@ -14,20 +17,28 @@ import { EASE } from '@/utils/motion';
 import {
   formatAdminDateTime,
   UserRoleBadge,
+  UserStatusBadge,
 } from '@/components/admin/AdminStatusBadge';
 
 interface UserDetailDrawerProps {
   user: AdminUser | null;
   loading?: boolean;
+  currentAdminId?: number;
   onClose: () => void;
+  onEdit?: (user: AdminUser) => void;
+  onToggleStatus?: (user: AdminUser) => void;
 }
 
 export default function UserDetailDrawer({
   user,
   loading = false,
+  currentAdminId,
   onClose,
+  onEdit,
+  onToggleStatus,
 }: UserDetailDrawerProps) {
   const reduce = useReducedMotion();
+  const isSelf = Boolean(user && currentAdminId && user.id === currentAdminId);
 
   return (
     <AnimatePresence>
@@ -57,7 +68,7 @@ export default function UserDetailDrawer({
             {/* Header */}
             <div className="flex items-center justify-between border-b border-black/5 px-6 py-5">
               <div>
-                <p className="eyebrow">Customer Profile</p>
+                <p className="eyebrow">User Account</p>
                 <h2 className="mt-1 font-display text-xl font-bold text-ink">
                   {user ? user.full_name : 'Loading user…'}
                 </h2>
@@ -85,19 +96,22 @@ export default function UserDetailDrawer({
                 </div>
               ) : user ? (
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between rounded-2xl border border-black/5 bg-cream p-4">
-                    <div className="flex items-center gap-3">
-                      <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-ink font-display text-base font-bold text-tan-light">
+                  <div className="flex items-center justify-between gap-3 rounded-2xl border border-black/5 bg-cream p-4">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-ink font-display text-base font-bold text-tan-light">
                         {user.full_name.charAt(0).toUpperCase()}
                       </span>
-                      <div>
-                        <p className="text-sm font-semibold text-ink">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-ink">
                           {user.full_name}
                         </p>
                         <p className="text-xs text-ink-muted">User #{user.id}</p>
                       </div>
                     </div>
-                    <UserRoleBadge role={user.role} />
+                    <div className="flex flex-col items-end gap-1.5 shrink-0">
+                      <UserRoleBadge role={user.role} />
+                      <UserStatusBadge isActive={user.is_active} />
+                    </div>
                   </div>
 
                   <div className="space-y-3">
@@ -127,6 +141,11 @@ export default function UserDetailDrawer({
                       value={user.role === 'admin' ? 'Administrator' : 'Customer'}
                     />
                     <DetailItem
+                      icon={Activity}
+                      label="Account Status"
+                      value={user.is_active ? 'Active' : 'Inactive (Deactivated)'}
+                    />
+                    <DetailItem
                       icon={Calendar}
                       label="Registration Date"
                       value={formatAdminDateTime(user.created_at)}
@@ -146,7 +165,36 @@ export default function UserDetailDrawer({
             </div>
 
             {/* Footer */}
-            <div className="border-t border-black/5 px-6 py-4">
+            <div className="border-t border-black/5 px-6 py-4 space-y-2.5">
+              {user && (onEdit || onToggleStatus) && (
+                <div className="flex gap-2.5">
+                  {onEdit && (
+                    <button
+                      type="button"
+                      onClick={() => onEdit(user)}
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-black/10 bg-cream px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-ink transition-colors hover:border-tan hover:bg-white"
+                    >
+                      <Pencil className="h-3.5 w-3.5" strokeWidth={2} />
+                      Edit User
+                    </button>
+                  )}
+                  {onToggleStatus && (
+                    <button
+                      type="button"
+                      disabled={isSelf}
+                      onClick={() => onToggleStatus(user)}
+                      className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                        user.is_active
+                          ? 'border-red-200 bg-red-50 text-red-700 hover:bg-red-100'
+                          : 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+                      }`}
+                    >
+                      <Power className="h-3.5 w-3.5" strokeWidth={2} />
+                      {user.is_active ? 'Deactivate' : 'Activate'}
+                    </button>
+                  )}
+                </div>
+              )}
               <button
                 type="button"
                 onClick={onClose}

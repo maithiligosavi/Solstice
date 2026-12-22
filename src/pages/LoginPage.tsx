@@ -12,9 +12,10 @@ interface LoginPageProps {
     path: string,
     hash?: string,
     notice?: string,
-    options?: { replace?: boolean }
+    options?: { replace?: boolean; redirectTo?: string }
   ) => void;
   notice?: string | null;
+  redirectTo?: string | null;
   connectionError?: string | null;
   onRetryConnection?: () => void;
 }
@@ -29,6 +30,7 @@ const inputClasses = (hasError: boolean) =>
 export default function LoginPage({
   onNavigate,
   notice,
+  redirectTo,
   connectionError,
   onRetryConnection,
 }: LoginPageProps) {
@@ -67,12 +69,9 @@ export default function LoginPage({
 
     try {
       const loggedInUser = await login({ email: email.trim(), password });
-      onNavigate(
-        loggedInUser.role === 'admin' ? '/admin' : '/',
-        undefined,
-        undefined,
-        { replace: true }
-      );
+      const destination =
+        redirectTo || (loggedInUser.role === 'admin' ? '/admin' : '/');
+      onNavigate(destination, undefined, undefined, { replace: true });
     } catch (err) {
       if (err instanceof ApiError) {
         setServerError(err.message);

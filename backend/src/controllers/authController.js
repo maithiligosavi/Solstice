@@ -69,6 +69,16 @@ export async function login(req, res, next) {
       });
     }
 
+    if (!userRecord.is_active) {
+      const { maxAge: _maxAge, ...clearOptions } = getCookieOptions();
+      res.clearCookie(env.jwt.cookieName, clearOptions);
+      return res.status(403).json({
+        success: false,
+        message:
+          'Your account has been deactivated. Please contact an administrator.',
+      });
+    }
+
     const token = jwt.sign(
       { sub: userRecord.id, email: userRecord.email, role: userRecord.role },
       env.jwt.secret,
@@ -83,6 +93,7 @@ export async function login(req, res, next) {
       email: userRecord.email,
       phone: userRecord.phone,
       role: userRecord.role,
+      is_active: Boolean(userRecord.is_active),
       created_at: userRecord.created_at,
     };
 

@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { ChevronRight, Home } from 'lucide-react';
+import breadcrumbBg from '@/assets/breadcrumb_image.png.png';
 import { EASE } from '@/utils/motion';
 
 export interface BreadcrumbItem {
@@ -27,9 +28,18 @@ export default function Breadcrumb({
       initial={reduce ? false : { opacity: 0, y: -6 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: reduce ? 0 : 0.45, ease: EASE }}
-      className={className}
+      className={`relative overflow-hidden rounded-2xl border border-[#d6e4e8] px-4 py-3 sm:px-5 sm:py-3.5 ${className}`}
+      style={{
+        backgroundImage: `url(${breadcrumbBg})`,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+      }}
     >
-      <ol className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-ink-muted sm:gap-2 sm:text-[13px]">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-white/75 backdrop-blur-[2px]"
+      />
+      <ol className="relative z-10 flex flex-wrap items-center gap-1.5 text-xs font-medium text-ink-muted sm:gap-2 sm:text-[13px]">
         {items.map((item, index) => {
           const isLast = index === items.length - 1;
           const isFirst = index === 0;

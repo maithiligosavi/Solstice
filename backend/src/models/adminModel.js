@@ -1,6 +1,15 @@
 import { pool } from '../config/db.js';
 
 export const ALLOWED_ENQUIRY_STATUSES = ['New', 'In Progress', 'Resolved'];
+export const ALLOWED_USER_ROLES = ['customer', 'admin'];
+
+function normalizeAdminUser(row) {
+  if (!row) return null;
+  return {
+    ...row,
+    is_active: Boolean(row.is_active),
+  };
+}
 
 /**
  * Builds a contiguous 30-day series (oldest -> newest) merged with SQL daily counts.
@@ -39,6 +48,7 @@ export async function getDashboardStats() {
   const [
     [userCountRows],
     [enquiryStatsRows],
+    [orderStatsRows],
     [statusBreakdownRows],
     [userTrendRows],
     [enquiryTrendRows],
@@ -60,6 +70,12 @@ export async function getDashboardStats() {
       FROM enquiries
     `),
     pool.query(`
+      SELECT
+        COUNT(*) AS totalOrders,
+        SUM(CASE WHEN order_status IN ('Pending', 'Processing') THEN 1 ELSE 0 END) AS pendingOrders
+      FROM orders
+    `),
+    pool.query(`
       SELECT status, COUNT(*) AS count
       FROM enquiries
       GROUP BY status
@@ -79,7 +95,7 @@ export async function getDashboardStats() {
       ORDER BY day ASC
     `),
     pool.query(`
-      SELECT id, full_name, email, phone, role, created_at
+      SELECT id, full_name, email, phone, role, is_active, created_at
       FROM users
       ORDER BY created_at DESC, id DESC
       LIMIT 5
@@ -109,23 +125,27 @@ export async function getDashboardStats() {
       totalEnquiries: Number(enquiryStatsRows[0]?.totalEnquiries || 0),
       newEnquiries: Number(enquiryStatsRows[0]?.newEnquiries || 0),
       enquiriesThisMonth: Number(enquiryStatsRows[0]?.enquiriesThisMonth || 0),
+      totalOrders: Number(orderStatsRows[0]?.totalOrders || 0),
+      pendingOrders: Number(orderStatsRows[0]?.pendingOrders || 0),
     },
     statusCounts,
     trends: {
       users: buildDailySeries(userTrendRows, 30),
       enquiries: buildDailySeries(enquiryTrendRows, 30),
     },
-    recentUsers: recentUsersRows,
+    recentUsers: recentUsersRows.map(normalizeAdminUser),
     recentEnquiries: recentEnquiriesRows,
   };
 }
 
 /**
- * Lists users with search, registration date filtering, sorting, and pagination.
+ * Lists users with search, role, status, registration date filtering, sorting, and pagination.
  */
 export async function listUsers({
   search = '',
   dateFilter = 'all',
+  role = 'all',
+  status = 'all',
   sort = 'newest',
   page = 1,
   limit = 10,
@@ -135,9 +155,20 @@ export async function listUsers({
 
   const trimmedSearch = search.trim();
   if (trimmedSearch) {
-    conditions.push('(full_name LIKE ? OR email LIKE ?)');
+    conditions.push('(full_name LIKE ? OR email LIKE ? OR phone LIKE ?)');
     const likePattern = `%${trimmedSearch}%`;
-    params.push(likePattern, likePattern);
+    params.push(likePattern, likePattern, likePattern);
+  }
+
+  if (role && role !== 'all' && ALLOWED_USER_ROLES.includes(role)) {
+    conditions.push('role = ?');
+    params.push(role);
+  }
+
+  if (status === 'active') {
+    conditions.push('is_active = 1');
+  } else if (status === 'inactive') {
+    conditions.push('is_active = 0');
   }
 
   switch (dateFilter) {
@@ -177,7 +208,7 @@ export async function listUsers({
   const total = Number(countRows[0]?.total || 0);
 
   const [rows] = await pool.query(
-    `SELECT id, full_name, email, phone, role, created_at
+    `SELECT id, full_name, email, phone, role, is_active, created_at
      FROM users
      ${whereClause}
      ${orderClause}
@@ -186,7 +217,7 @@ export async function listUsers({
   );
 
   return {
-    users: rows,
+    users: rows.map(normalizeAdminUser),
     pagination: {
       page: safePage,
       limit: safeLimit,
@@ -207,6 +238,7 @@ export async function getAdminUserById(id) {
        u.email,
        u.phone,
        u.role,
+       u.is_active,
        u.created_at,
        (SELECT COUNT(*) FROM enquiries e WHERE e.user_id = u.id) AS enquiry_count
      FROM users u
@@ -214,7 +246,139 @@ export async function getAdminUserById(id) {
      LIMIT 1`,
     [id]
   );
-  return rows[0] || null;
+  return normalizeAdminUser(rows[0]);
+}
+
+/**
+ * Creates a new user (admin-initiated) and records an audit log entry.
+ */
+export async function createAdminUser({
+  fullName,
+  email,
+  phone,
+  role,
+  passwordHash,
+  isActive = true,
+  adminId,
+}) {
+  const [result] = await pool.execute(
+    `INSERT INTO users (full_name, email, phone, role, is_active, password_hash)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+    [fullName, email, phone, role, isActive ? 1 : 0, passwordHash]
+  );
+
+  const createdId = result.insertId;
+
+  await pool.execute(
+    `INSERT INTO admin_audit_logs (admin_id, action, target_type, target_id, details)
+     VALUES (?, ?, ?, ?, ?)`,
+    [
+      adminId,
+      'CREATE_USER',
+      'user',
+      createdId,
+      JSON.stringify({
+        email,
+        role,
+        isActive: Boolean(isActive),
+      }),
+    ]
+  );
+
+  return getAdminUserById(createdId);
+}
+
+/**
+ * Updates an existing user's details, role, status, or optional password.
+ */
+export async function updateAdminUser({
+  id,
+  fullName,
+  email,
+  phone,
+  role,
+  passwordHash,
+  isActive,
+  adminId,
+}) {
+  const existing = await getAdminUserById(id);
+  if (!existing) {
+    return null;
+  }
+
+  const nextIsActive =
+    typeof isActive === 'boolean' ? isActive : existing.is_active;
+
+  if (passwordHash) {
+    await pool.execute(
+      `UPDATE users
+       SET full_name = ?, email = ?, phone = ?, role = ?, is_active = ?, password_hash = ?
+       WHERE id = ?`,
+      [fullName, email, phone, role, nextIsActive ? 1 : 0, passwordHash, id]
+    );
+  } else {
+    await pool.execute(
+      `UPDATE users
+       SET full_name = ?, email = ?, phone = ?, role = ?, is_active = ?
+       WHERE id = ?`,
+      [fullName, email, phone, role, nextIsActive ? 1 : 0, id]
+    );
+  }
+
+  await pool.execute(
+    `INSERT INTO admin_audit_logs (admin_id, action, target_type, target_id, details)
+     VALUES (?, ?, ?, ?, ?)`,
+    [
+      adminId,
+      'UPDATE_USER',
+      'user',
+      id,
+      JSON.stringify({
+        previousRole: existing.role,
+        newRole: role,
+        previousActive: existing.is_active,
+        newActive: nextIsActive,
+        passwordChanged: Boolean(passwordHash),
+      }),
+    ]
+  );
+
+  return getAdminUserById(id);
+}
+
+/**
+ * Activates or deactivates a user account and records an audit log entry.
+ */
+export async function updateAdminUserStatus({ id, isActive, adminId }) {
+  const existing = await getAdminUserById(id);
+  if (!existing) {
+    return null;
+  }
+
+  const nextActive = Boolean(isActive);
+  await pool.execute('UPDATE users SET is_active = ? WHERE id = ?', [
+    nextActive ? 1 : 0,
+    id,
+  ]);
+
+  if (existing.is_active !== nextActive) {
+    await pool.execute(
+      `INSERT INTO admin_audit_logs (admin_id, action, target_type, target_id, details)
+       VALUES (?, ?, ?, ?, ?)`,
+      [
+        adminId,
+        nextActive ? 'ACTIVATE_USER' : 'DEACTIVATE_USER',
+        'user',
+        id,
+        JSON.stringify({
+          previousActive: existing.is_active,
+          newActive: nextActive,
+        }),
+      ]
+    );
+  }
+
+  return getAdminUserById(id);
 }
 
 /**

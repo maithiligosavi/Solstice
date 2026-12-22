@@ -17,7 +17,8 @@ function extractToken(req) {
 }
 
 /**
- * Requires a valid JWT access token. Rejects unauthenticated requests with 401.
+ * Requires a valid JWT access token and an active account.
+ * Rejects unauthenticated requests with 401 and deactivated accounts with 403.
  */
 export async function requireAuth(req, res, next) {
   try {
@@ -39,6 +40,20 @@ export async function requireAuth(req, res, next) {
       });
     }
 
+    if (!user.is_active) {
+      res.clearCookie(env.jwt.cookieName, {
+        httpOnly: true,
+        secure: env.isProduction,
+        sameSite: env.isProduction ? 'strict' : 'lax',
+        path: '/',
+      });
+      return res.status(403).json({
+        success: false,
+        message:
+          'Your account has been deactivated. Please contact an administrator.',
+      });
+    }
+
     req.user = user;
     return next();
   } catch (err) {
@@ -53,7 +68,7 @@ export async function requireAuth(req, res, next) {
 }
 
 /**
- * Attaches req.user if a valid JWT is present, otherwise sets req.user = null.
+ * Attaches req.user if a valid JWT is present for an active user, otherwise sets req.user = null.
  * Used for endpoints that support both authenticated users and guests.
  */
 export async function optionalAuth(req, _res, next) {
@@ -66,7 +81,7 @@ export async function optionalAuth(req, _res, next) {
 
     const decoded = jwt.verify(token, env.jwt.secret);
     const user = await findSafeUserById(decoded.sub);
-    req.user = user || null;
+    req.user = user && user.is_active ? user : null;
     return next();
   } catch {
     req.user = null;
@@ -75,15 +90,23 @@ export async function optionalAuth(req, _res, next) {
 }
 
 /**
+ * Factory middleware that enforces role-based access control.
+ * Must be used after requireAuth. Rejects unauthorized roles with 403.
+ */
+export function requireRole(...allowedRoles) {
+  return (req, res, next) => {
+    if (!req.user || !allowedRoles.includes(req.user.role)) {
+      return res.status(403).json({
+        success: false,
+        message: 'Access denied. You do not have permission to perform this action.',
+      });
+    }
+    return next();
+  };
+}
+
+/**
  * Requires the authenticated user to have the 'admin' role.
  * Must be used after requireAuth. Rejects non-admins with 403.
  */
-export function requireAdmin(req, res, next) {
-  if (!req.user || req.user.role !== 'admin') {
-    return res.status(403).json({
-      success: false,
-      message: 'Access denied. Administrator privileges are required.',
-    });
-  }
-  return next();
-}
+export const requireAdmin = requireRole('admin');

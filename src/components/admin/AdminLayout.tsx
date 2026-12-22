@@ -10,6 +10,7 @@ import {
   LogOut,
   Menu,
   MessageSquareText,
+  Package,
   ShieldCheck,
   Users,
   X,
@@ -35,6 +36,7 @@ interface AdminLayoutProps {
 
 const NAV_ITEMS = [
   { label: 'Dashboard', path: '/admin', icon: LayoutDashboard },
+  { label: 'Orders', path: '/admin/orders', icon: Package },
   { label: 'Users', path: '/admin/users', icon: Users },
   { label: 'Enquiries', path: '/admin/enquiries', icon: MessageSquareText },
 ];
