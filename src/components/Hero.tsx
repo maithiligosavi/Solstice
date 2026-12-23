@@ -31,14 +31,27 @@ function Sneaker({
   scrollRef,
   reduceMotion,
   onLoaded,
+  manualActive,
+  manualRotation,
 }: {
   scrollRef: React.MutableRefObject<number>;
   reduceMotion: boolean;
   onLoaded: () => void;
+  manualActive: boolean;
+  manualRotation: React.MutableRefObject<{ yaw: number; pitch: number }>;
 }) {
   const { scene } = useGLTF('/models/sneaker.glb');
   const groupRef = useRef<THREE.Group>(null);
   const { size } = useThree();
+  const manualActiveRef = useRef(manualActive);
+  const displayedYawRef = useRef(0.15);
+  const displayedPitchRef = useRef(-0.08);
+  const automaticYawRef = useRef(0);
+
+  useEffect(() => {
+    manualActiveRef.current = manualActive;
+  }, [manualActive]);
+
   const model = useMemo(() => {
     const clone = scene.clone(true);
     const box = new THREE.Box3().setFromObject(clone);
@@ -61,17 +74,35 @@ function Sneaker({
     onLoaded();
   }, [onLoaded]);
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, delta) => {
     if (!groupRef.current) return;
     const t = clock.getElapsedTime();
     const scroll = scrollRef.current;
+    if (!manualActiveRef.current && !reduceMotion) {
+      automaticYawRef.current += delta * 0.16;
+    }
+    const targetYaw =
+      (manualActiveRef.current ? manualRotation.current.yaw : 0.15 + automaticYawRef.current) +
+      scroll * 0.55;
+    const targetPitch =
+      (manualActiveRef.current ? manualRotation.current.pitch : -0.08) + scroll * 0.12;
+    const smoothing = 1 - Math.exp(-delta * 18);
+    displayedYawRef.current = THREE.MathUtils.lerp(
+      displayedYawRef.current,
+      targetYaw,
+      smoothing
+    );
+    displayedPitchRef.current = THREE.MathUtils.lerp(
+      displayedPitchRef.current,
+      targetPitch,
+      smoothing
+    );
     groupRef.current.position.x =
       size.width < 768 ? 0 : size.width < 1024 ? 0.35 : 0.65;
     groupRef.current.position.y =
       size.width < 768 ? 0.15 : -0.05 + (reduceMotion ? 0 : Math.sin(t * 1.15) * 0.08);
-    groupRef.current.rotation.y =
-      (reduceMotion ? 0.15 : 0.15 + t * 0.16) + scroll * 0.55;
-    groupRef.current.rotation.x = -0.08 + scroll * 0.12;
+    groupRef.current.rotation.y = displayedYawRef.current;
+    groupRef.current.rotation.x = displayedPitchRef.current;
   });
 
   return (
@@ -85,10 +116,14 @@ function Scene({
   scrollRef,
   reduceMotion,
   onLoaded,
+  manualActive,
+  manualRotation,
 }: {
   scrollRef: React.MutableRefObject<number>;
   reduceMotion: boolean;
   onLoaded: () => void;
+  manualActive: boolean;
+  manualRotation: React.MutableRefObject<{ yaw: number; pitch: number }>;
 }) {
   return (
     <>
@@ -106,6 +141,8 @@ function Scene({
           scrollRef={scrollRef}
           reduceMotion={reduceMotion}
           onLoaded={onLoaded}
+          manualActive={manualActive}
+          manualRotation={manualRotation}
         />
       </Suspense>
       <ContactShadows
@@ -130,7 +167,23 @@ export default function Hero({ onNavigate }: HeroProps) {
   const [webGL, setWebGL] = useState(true);
   const [modelReady, setModelReady] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const [manualActive, setManualActive] = useState(false);
   const scrollRef = useRef(0);
+  const manualRotationRef = useRef({ yaw: 0.15, pitch: -0.08 });
+  const dragPointerRef = useRef({ x: 0, y: 0, dragging: false });
+  const lastTouchTapRef = useRef(0);
+  const manualActiveRef = useRef(false);
+
+  useEffect(() => {
+    manualActiveRef.current = manualActive;
+  }, [manualActive]);
+
+  const toggleManualActive = () => {
+    const next = !manualActiveRef.current;
+    manualActiveRef.current = next;
+    setManualActive(next);
+  };
 
   useEffect(() => {
     setWebGL(hasWebGL());
@@ -168,13 +221,13 @@ export default function Hero({ onNavigate }: HeroProps) {
     >
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_68%_48%,rgba(255,255,255,.58),transparent_28%)]" />
 
-      <div className="container-x relative z-20 h-full">
+      <div className="container-x pointer-events-none relative z-20 h-full">
         <div className="flex h-full items-center">
           <motion.div
             initial={reduceMotion ? false : { opacity: 0, x: -24 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.7 }}
-            className="w-full pt-20 md:w-[44%]"
+            className="pointer-events-auto w-full pt-20 md:w-[44%]"
           >
             <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-[#3f514d]">
               Solstice / New silhouette
@@ -199,19 +252,72 @@ export default function Hero({ onNavigate }: HeroProps) {
       </div>
 
       {webGL ? (
-        <div className="absolute inset-0 z-10 md:left-[30%]">
+        <div
+          className="absolute inset-0 z-10 md:left-[30%]"
+          style={{
+            cursor: isDragging ? 'grabbing' : manualActive ? 'grab' : 'default',
+            touchAction: 'none',
+          }}
+          onDoubleClick={toggleManualActive}
+          onPointerDown={(event) => {
+            if (event.pointerType === 'touch') {
+              const now = performance.now();
+              if (now - lastTouchTapRef.current < 320) {
+                toggleManualActive();
+                lastTouchTapRef.current = 0;
+                return;
+              }
+              lastTouchTapRef.current = now;
+            }
+            if (!manualActiveRef.current) return;
+            dragPointerRef.current = { x: event.clientX, y: event.clientY, dragging: true };
+            setIsDragging(true);
+            event.currentTarget.setPointerCapture(event.pointerId);
+          }}
+          onPointerMove={(event) => {
+            if (!dragPointerRef.current.dragging || !manualActiveRef.current) return;
+            const dx = event.clientX - dragPointerRef.current.x;
+            const dy = event.clientY - dragPointerRef.current.y;
+            dragPointerRef.current.x = event.clientX;
+            dragPointerRef.current.y = event.clientY;
+            manualRotationRef.current.yaw += dx * 0.012;
+            manualRotationRef.current.pitch += dy * 0.012;
+          }}
+          onPointerUp={(event) => {
+            dragPointerRef.current.dragging = false;
+            setIsDragging(false);
+            if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+              event.currentTarget.releasePointerCapture(event.pointerId);
+            }
+          }}
+          onPointerCancel={() => {
+            dragPointerRef.current.dragging = false;
+            setIsDragging(false);
+          }}
+        >
+          <p className="pointer-events-none absolute left-1/2 top-[18%] z-10 w-[min(90%,32rem)] -translate-x-1/2 text-center text-xs font-medium tracking-wide text-[#344641] sm:text-sm">
+            Double-click and drag the sneaker in any direction to explore its complete 360&deg; view.
+          </p>
           <Canvas
             dpr={[1, 1.75]}
             camera={{ position: [0, 0, 7], fov: 38 }}
             shadows
             gl={{ antialias: true, alpha: true }}
+            style={{ touchAction: 'none' }}
           >
             <Scene
               scrollRef={scrollRef}
               reduceMotion={reduceMotion}
               onLoaded={() => setModelReady(true)}
+              manualActive={manualActive}
+              manualRotation={manualRotationRef}
             />
           </Canvas>
+          {manualActive && (
+            <div className="pointer-events-none absolute bottom-24 left-1/2 -translate-x-1/2 rounded-full border border-white/50 bg-[#172421]/75 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-white backdrop-blur-md">
+              Manual rotation on
+            </div>
+          )}
         </div>
       ) : (
         <div className="absolute inset-x-0 bottom-0 top-20 z-10 flex items-center justify-center md:left-[38%] md:top-16">
