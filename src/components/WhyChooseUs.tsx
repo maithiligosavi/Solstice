@@ -117,14 +117,14 @@ export default function WhyChooseUs() {
                 aria-hidden="true"
                 className="pointer-events-none absolute right-5 top-2 font-display text-4xl font-extrabold text-[#0b2e33]/[0.05] transition-transform duration-300 group-hover:scale-105"
               >
-                01
+                
               </span>
               <div className="flex items-center justify-between gap-3">
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#d6e4e8] bg-[#f7fafb] text-[#0b2e33] transition-colors duration-300 group-hover:bg-[#0b2e33] group-hover:text-white">
                   <Layers className="h-4 w-4" strokeWidth={1.8} />
                 </div>
                 <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#4f6d72]">
-                  01 / Ergonomics
+                  Ergonomics
                 </span>
               </div>
               <h3 className="mt-5 font-display text-lg font-bold tracking-tight text-[#0b2e33]">
@@ -148,14 +148,14 @@ export default function WhyChooseUs() {
                 aria-hidden="true"
                 className="pointer-events-none absolute right-5 top-2 font-display text-4xl font-extrabold text-[#0b2e33]/[0.05] transition-transform duration-300 group-hover:scale-105"
               >
-                02
+                
               </span>
               <div className="flex items-center justify-between gap-3">
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#d6e4e8] bg-white text-[#0b2e33] transition-colors duration-300 group-hover:bg-[#0b2e33] group-hover:text-white">
                   <Sparkles className="h-4 w-4" strokeWidth={1.8} />
                 </div>
                 <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#4f6d72]">
-                  02 / Silhouette
+                  Silhouette
                 </span>
               </div>
               <h3 className="mt-5 font-display text-lg font-bold tracking-tight text-[#0b2e33]">
@@ -179,7 +179,7 @@ export default function WhyChooseUs() {
                 aria-hidden="true"
                 className="pointer-events-none absolute right-5 top-2 z-20 font-display text-4xl font-extrabold text-white/10 transition-transform duration-300 group-hover:scale-105"
               >
-                03
+                
               </span>
 
               <div className="relative z-10 flex flex-col justify-between p-6 sm:col-span-7 sm:p-7">
@@ -189,7 +189,7 @@ export default function WhyChooseUs() {
                       <ShieldCheck className="h-4 w-4" strokeWidth={1.8} />
                     </div>
                     <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#83c5be]">
-                      03 / Craftsmanship
+                      Craftsmanship
                     </span>
                   </div>
 
@@ -235,14 +235,14 @@ export default function WhyChooseUs() {
                 aria-hidden="true"
                 className="pointer-events-none absolute right-5 top-2 font-display text-4xl font-extrabold text-[#0b2e33]/[0.05] transition-transform duration-300 group-hover:scale-105"
               >
-                04
+                
               </span>
               <div className="flex items-center justify-between gap-3">
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#d6e4e8] bg-white text-[#0b2e33] transition-colors duration-300 group-hover:bg-[#0b2e33] group-hover:text-white">
                   <LayoutGrid className="h-4 w-4" strokeWidth={1.8} />
                 </div>
                 <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#4f6d72]">
-                  04 / Curated Range
+                  Curated Range
                 </span>
               </div>
               <h3 className="mt-5 font-display text-lg font-bold tracking-tight text-[#0b2e33]">
@@ -266,14 +266,14 @@ export default function WhyChooseUs() {
                 aria-hidden="true"
                 className="pointer-events-none absolute right-5 top-2 font-display text-4xl font-extrabold text-[#0b2e33]/[0.05] transition-transform duration-300 group-hover:scale-105"
               >
-                05
+                
               </span>
               <div className="flex items-center justify-between gap-3">
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#d6e4e8] bg-[#f7fafb] text-[#0b2e33] transition-colors duration-300 group-hover:bg-[#0b2e33] group-hover:text-white">
                   <Smile className="h-4 w-4" strokeWidth={1.8} />
                 </div>
                 <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#4f6d72]">
-                  05 / Experience
+                  Experience
                 </span>
               </div>
               <h3 className="mt-5 font-display text-lg font-bold tracking-tight text-[#0b2e33]">
@@ -297,7 +297,7 @@ export default function WhyChooseUs() {
                 aria-hidden="true"
                 className="pointer-events-none absolute right-5 top-1 font-display text-4xl font-extrabold text-white/[0.06] transition-transform duration-300 group-hover:scale-105"
               >
-                06
+                
               </span>
 
               <div className="flex items-start gap-4">
@@ -306,7 +306,7 @@ export default function WhyChooseUs() {
                 </div>
                 <div>
                   <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#83c5be]">
-                    06 / Partnership
+                    Partnership
                   </p>
                   <h3 className="mt-1.5 font-display text-lg font-bold tracking-tight text-white">
                     {support.title}

@@ -209,10 +209,10 @@ export default function ProfilePage({ onNavigate }: ProfilePageProps) {
               </div>
               <button
                 type="button"
-                onClick={() => onNavigate('/shop')}
+                onClick={() => onNavigate('/orders')}
                 className="text-xs font-semibold text-tan-dark hover:underline"
               >
-                Shop Footwear
+                Track All Orders
               </button>
             </div>
 

@@ -187,6 +187,7 @@ async function runMigration() {
       payment_status ENUM('Pending', 'Paid', 'Failed', 'Refunded') NOT NULL DEFAULT 'Pending',
       transaction_id VARCHAR(120) NULL DEFAULT NULL,
       order_status ENUM('Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled') NOT NULL DEFAULT 'Pending',
+      estimated_delivery_date DATE NULL DEFAULT NULL,
       created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
       updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
       PRIMARY KEY (id),
@@ -202,6 +203,22 @@ async function runMigration() {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   `);
   console.log('[migrate] Verified table orders.');
+
+  if (!(await columnExists('orders', 'estimated_delivery_date'))) {
+    await pool.query(
+      `ALTER TABLE orders
+       ADD COLUMN estimated_delivery_date DATE NULL DEFAULT NULL AFTER order_status`
+    );
+    console.log('[migrate] Added column orders.estimated_delivery_date.');
+  } else {
+    console.log('[migrate] Column orders.estimated_delivery_date already exists. Skipping.');
+  }
+
+  await pool.query(
+    `UPDATE orders
+     SET estimated_delivery_date = DATE_ADD(DATE(created_at), INTERVAL 7 DAY)
+     WHERE estimated_delivery_date IS NULL`
+  );
 
   // 6c. Ensure order_items table exists
   await pool.query(`

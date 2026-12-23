@@ -5,9 +5,10 @@ import {
   Calendar,
   Eye,
   Pencil,
-  Power,
+  RotateCcw,
   Search,
   Shield,
+  Trash2,
   UserPlus,
   Users,
 } from 'lucide-react';
@@ -25,7 +26,6 @@ import AdminPagination from '@/components/admin/AdminPagination';
 import {
   formatAdminDate,
   UserRoleBadge,
-  UserStatusBadge,
 } from '@/components/admin/AdminStatusBadge';
 import { useAdminToast } from '@/components/admin/AdminToast';
 import UserDetailDrawer from '@/components/admin/UserDetailDrawer';
@@ -334,7 +334,6 @@ export default function AdminUsersPage() {
                 <th className="px-5 py-3.5">Email</th>
                 <th className="px-5 py-3.5">Phone</th>
                 <th className="px-5 py-3.5">Role</th>
-                <th className="px-5 py-3.5">Status</th>
                 <th className="px-5 py-3.5">Registered</th>
                 <th className="px-5 py-3.5 text-right">Actions</th>
               </tr>
@@ -343,7 +342,7 @@ export default function AdminUsersPage() {
               {loading ? (
                 Array.from({ length: 5 }).map((_, idx) => (
                   <tr key={idx}>
-                    <td colSpan={7} className="px-5 py-4">
+                    <td colSpan={6} className="px-5 py-4">
                       <div className="h-6 animate-pulse rounded-lg bg-cream-deep/70" />
                     </td>
                   </tr>
@@ -351,7 +350,7 @@ export default function AdminUsersPage() {
               ) : users.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={7}
+                    colSpan={6}
                     className="px-5 py-14 text-center text-sm text-ink-muted"
                   >
                     No users matched your search or filter criteria.
@@ -370,9 +369,6 @@ export default function AdminUsersPage() {
                     >
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-2.5">
-                          <span className="font-mono text-xs font-semibold text-ink-muted">
-                            #{u.id}
-                          </span>
                           <span className="font-semibold text-ink">
                             {u.full_name}
                           </span>
@@ -388,9 +384,6 @@ export default function AdminUsersPage() {
                       <td className="px-5 py-4">
                         <UserRoleBadge role={u.role} />
                       </td>
-                      <td className="px-5 py-4">
-                        <UserStatusBadge isActive={u.is_active} />
-                      </td>
                       <td className="px-5 py-4 text-ink-muted">
                         {formatAdminDate(u.created_at)}
                       </td>
@@ -401,10 +394,9 @@ export default function AdminUsersPage() {
                             onClick={() => void handleOpenDetails(u)}
                             title="View details"
                             aria-label={`View details for ${u.full_name}`}
-                            className="inline-flex items-center gap-1 rounded-full border border-black/10 bg-cream px-2.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-tan hover:bg-tan hover:text-white"
+                            className="inline-flex items-center rounded-full border border-black/10 bg-cream p-2 text-ink transition-colors hover:border-tan hover:bg-tan hover:text-white"
                           >
                             <Eye className="h-3.5 w-3.5" strokeWidth={2} />
-                            <span className="hidden xl:inline">View</span>
                           </button>
 
                           <button
@@ -412,10 +404,9 @@ export default function AdminUsersPage() {
                             onClick={() => handleOpenEdit(u)}
                             title="Edit user"
                             aria-label={`Edit ${u.full_name}`}
-                            className="inline-flex items-center gap-1 rounded-full border border-black/10 bg-cream px-2.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-tan hover:bg-white"
+                            className="inline-flex items-center rounded-full border border-black/10 bg-cream p-2 text-ink transition-colors hover:border-tan hover:bg-white"
                           >
                             <Pencil className="h-3.5 w-3.5" strokeWidth={2} />
-                            <span className="hidden xl:inline">Edit</span>
                           </button>
 
                           <button
@@ -434,16 +425,17 @@ export default function AdminUsersPage() {
                                 ? `Deactivate ${u.full_name}`
                                 : `Activate ${u.full_name}`
                             }
-                            className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1.5 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
+                            className={`inline-flex items-center rounded-full border p-2 transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
                               u.is_active
                                 ? 'border-red-200 bg-red-50 text-red-700 hover:bg-red-100'
                                 : 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
                             }`}
                           >
-                            <Power className="h-3.5 w-3.5" strokeWidth={2} />
-                            <span className="hidden xl:inline">
-                              {u.is_active ? 'Deactivate' : 'Activate'}
-                            </span>
+                            {u.is_active ? (
+                              <Trash2 className="h-3.5 w-3.5" strokeWidth={2} />
+                            ) : (
+                              <RotateCcw className="h-3.5 w-3.5" strokeWidth={2} />
+                            )}
                           </button>
                         </div>
                       </td>

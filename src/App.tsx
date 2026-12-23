@@ -26,6 +26,7 @@ import CartPage from '@/pages/CartPage';
 import CheckoutPage from '@/pages/CheckoutPage';
 import ContactPage from '@/pages/ContactPage';
 import LoginPage from '@/pages/LoginPage';
+import OrdersPage from '@/pages/OrdersPage';
 import ProductDetailsPage from '@/pages/ProductDetailsPage';
 import ProfilePage from '@/pages/ProfilePage';
 import RegisterPage from '@/pages/RegisterPage';
@@ -45,6 +46,7 @@ function normalizePath(pathname: string) {
     cleaned === '/shop' ||
     cleaned === '/cart' ||
     cleaned === '/checkout' ||
+    cleaned === '/orders' ||
     cleaned === '/about' ||
     cleaned === '/why-choose-us' ||
     cleaned === '/services' ||
@@ -283,6 +285,10 @@ function AppRouter() {
           <ProtectedRoute onRedirectToLogin={redirectToLogin}>
             <ProfilePage onNavigate={navigate} />
           </ProtectedRoute>
+        ) : currentPath === '/orders' ? (
+          <ProtectedRoute onRedirectToLogin={redirectToLogin}>
+            <OrdersPage onNavigate={navigate} />
+          </ProtectedRoute>
         ) : currentPath === '/shop' ? (
           <ShopPage onNavigate={navigate} />
         ) : currentPath === '/about' ? (
@@ -308,10 +314,10 @@ function AppRouter() {
           </ProtectedRoute>
         ) : (
           <>
-            <Hero />
+            <Hero onNavigate={navigate} />
             <Marquee />
             <About />
-            <Services />
+            <Services onNavigate={navigate} />
             <WhyChooseUs />
             <Showcase />
             <Contact />

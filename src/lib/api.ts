@@ -501,6 +501,7 @@ export interface Order {
   payment_status: PaymentStatus;
   transaction_id: string | null;
   order_status: OrderStatus;
+  estimated_delivery_date: string | null;
   created_at: string;
   updated_at: string;
   item_count: number;

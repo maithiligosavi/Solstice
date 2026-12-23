@@ -444,10 +444,11 @@ export default function AdminOrdersPage() {
                         <button
                           type="button"
                           onClick={() => void handleOpenDetails(order)}
+                          title="View details"
+                          aria-label="View details"
                           className="inline-flex items-center gap-1.5 rounded-xl border border-black/10 px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-tan hover:bg-cream"
                         >
                           <Eye className="h-3.5 w-3.5 text-tan-dark" strokeWidth={2} />
-                          View Details
                         </button>
                       </td>
                     </tr>

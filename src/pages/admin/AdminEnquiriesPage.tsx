@@ -303,10 +303,11 @@ export default function AdminEnquiriesPage({
                       <button
                         type="button"
                         onClick={() => void handleOpenDetails(enq)}
+                        title="View details"
+                        aria-label="View details"
                         className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-cream px-3.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-tan hover:bg-tan hover:text-white"
                       >
                         <Eye className="h-3.5 w-3.5" strokeWidth={2} />
-                        View Details
                       </button>
                     </td>
                   </tr>

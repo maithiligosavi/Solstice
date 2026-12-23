@@ -36,6 +36,11 @@ function formatOrderRow(row, items = []) {
     payment_status: row.payment_status,
     transaction_id: row.transaction_id || null,
     order_status: row.order_status,
+    estimated_delivery_date: row.estimated_delivery_date
+      ? row.estimated_delivery_date instanceof Date
+        ? row.estimated_delivery_date.toISOString().slice(0, 10)
+        : String(row.estimated_delivery_date).slice(0, 10)
+      : null,
     created_at: row.created_at,
     updated_at: row.updated_at,
     item_count: items.reduce((sum, item) => sum + item.quantity, 0),
@@ -205,6 +210,9 @@ export async function createOrderFromCart({
       Math.round((subtotal - discountAmount + shippingCharge) * 100) / 100;
 
     const tempOrderNumber = `SOL-TMP-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
+    const estimatedDelivery = new Date();
+    estimatedDelivery.setUTCDate(estimatedDelivery.getUTCDate() + 7);
+    const estimatedDeliveryDate = estimatedDelivery.toISOString().slice(0, 10);
 
     const [orderResult] = await conn.query(
       `INSERT INTO orders (
@@ -222,8 +230,9 @@ export async function createOrderFromCart({
          payment_method,
          payment_status,
          transaction_id,
-         order_status
-       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending', NULL, 'Pending')`,
+         order_status,
+         estimated_delivery_date
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending', NULL, 'Pending', ?)`,
       [
         tempOrderNumber,
         userId,
@@ -237,6 +246,7 @@ export async function createOrderFromCart({
         shippingCharge,
         totalAmount,
         paymentMethod,
+        estimatedDeliveryDate,
       ]
     );
 

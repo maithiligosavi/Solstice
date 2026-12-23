@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import SectionHeading from '@/components/SectionHeading';
 import { SHOWCASE_SLIDES } from '@/data/content';
 import { fadeUp, staggerParent } from '@/utils/motion';
@@ -142,7 +142,7 @@ export default function Showcase() {
                 className="aspect-[4/5] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
               />
             </div>
-            <figcaption className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 rounded-b-3xl bg-gradient-to-t from-black/75 to-transparent p-6 pt-14">
+            <figcaption className="flex items-end justify-between gap-4 px-2 py-5">
               <div>
                 <p className="text-[10px] font-semibold uppercase tracking-mega text-tan-light">
                   {item.tag}
@@ -151,9 +151,6 @@ export default function Showcase() {
                   {item.caption}
                 </p>
               </div>
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-cream/30 text-cream opacity-0 backdrop-blur-sm transition-all duration-500 group-hover:opacity-100">
-                <ArrowUpRight className="h-4 w-4" strokeWidth={1.8} />
-              </span>
             </figcaption>
           </motion.figure>
         ))}

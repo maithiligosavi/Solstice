@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ChevronDown, Ruler, Search, ShoppingBag, X } from 'lucide-react';
+import Breadcrumb from '@/components/Breadcrumb';
 import ProductCard from '@/components/shop/ProductCard';
 import SizeGuideSheet from '@/components/shop/SizeGuideSheet';
 import { useToast } from '@/context/ToastContext';
@@ -133,6 +134,7 @@ export default function ShopPage({
   return (
     <section className="min-h-screen bg-[#f4f8fa] pt-24 pb-20 sm:pt-28 lg:pt-32">
       <div className="mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-10">
+        <Breadcrumb route="/shop" onNavigate={onNavigate} className="mb-6" />
         {/* Stitch Shop Header */}
         <motion.div
           initial={reduce ? { opacity: 1 } : { opacity: 0, y: 14 }}

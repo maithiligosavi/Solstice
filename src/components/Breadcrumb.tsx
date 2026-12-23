@@ -10,17 +10,31 @@ export interface BreadcrumbItem {
 }
 
 interface BreadcrumbProps {
-  items: BreadcrumbItem[];
+  items?: BreadcrumbItem[];
+  route?: string;
   onNavigate: (path: string) => void;
   className?: string;
 }
 
+const ROUTE_LABELS: Record<string, string> = {
+  '/shop': 'Shop',
+  '/services': 'Collections',
+  '/about': 'About',
+  '/contact': 'Contact Us',
+};
+
 export default function Breadcrumb({
   items,
+  route,
   onNavigate,
   className = 'mb-6',
 }: BreadcrumbProps) {
   const reduce = useReducedMotion();
+  const resolvedItems =
+    items ??
+    (route
+      ? [{ label: 'Home', path: '/' }, { label: ROUTE_LABELS[route] ?? route }]
+      : [{ label: 'Home', path: '/' }]);
 
   return (
     <motion.nav
@@ -40,8 +54,8 @@ export default function Breadcrumb({
         className="pointer-events-none absolute inset-0 bg-white/75 backdrop-blur-[2px]"
       />
       <ol className="relative z-10 flex flex-wrap items-center gap-1.5 text-xs font-medium text-ink-muted sm:gap-2 sm:text-[13px]">
-        {items.map((item, index) => {
-          const isLast = index === items.length - 1;
+        {resolvedItems.map((item, index) => {
+          const isLast = index === resolvedItems.length - 1;
           const isFirst = index === 0;
           const target = item.path ?? item.href;
 

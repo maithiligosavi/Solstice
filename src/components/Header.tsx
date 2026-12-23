@@ -4,6 +4,7 @@ import {
   ChevronDown,
   LogOut,
   Menu,
+  Package,
   ShieldCheck,
   ShoppingBag,
   User as UserIcon,
@@ -256,6 +257,16 @@ export default function Header({
                             <span>My Profile</span>
                           </button>
 
+                          <button
+                            type="button"
+                            role="menuitem"
+                            onClick={() => handleRouteClick('/orders')}
+                            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium text-teal-deep transition-colors hover:bg-mist hover:text-teal"
+                          >
+                            <Package className="h-4 w-4 text-teal" strokeWidth={1.9} />
+                            <span>My Orders</span>
+                          </button>
+
                           {user?.role === 'admin' && (
                             <button
                               type="button"
@@ -432,6 +443,14 @@ export default function Header({
                       >
                         <UserIcon className="h-4 w-4 text-teal" strokeWidth={2} />
                         <span>{user?.full_name}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleRouteClick('/orders')}
+                        className="flex items-center gap-2.5 rounded-xl px-4 py-3 text-left font-display text-sm font-semibold text-teal-deep hover:bg-mist"
+                      >
+                        <Package className="h-4 w-4 text-teal" strokeWidth={2} />
+                        <span>My Orders</span>
                       </button>
                       <button
                         type="button"

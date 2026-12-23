@@ -225,7 +225,7 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
       <div className="border-b border-black/5 bg-cream/95 py-3.5 backdrop-blur-sm">
         <div className="container-x">
           <Breadcrumb
-            items={[{ label: 'Home', path: '/' }, { label: 'Contact Us' }]}
+            route="/contact"
             onNavigate={onNavigate}
             className="mb-0"
           />
@@ -272,63 +272,11 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
         </div>
       </section>
 
-      {/* Section 2: Contact Information Cards */}
-      <section className="py-16 sm:py-20">
+      {/* Section 2: Contact Form */}
+      <section className="pb-16 pt-16 sm:pb-20 sm:pt-20">
         <div className="container-x">
-          <motion.div
-            variants={reduce ? undefined : staggerParent(0.08)}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: '-60px' }}
-            className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4"
-          >
-            {infoCards.map((card) => {
-              const Icon = card.icon;
-              return (
-                <motion.div
-                  key={card.title}
-                  variants={fadeUp(0, 22)}
-                  whileHover={reduce ? undefined : { y: -4 }}
-                  transition={{ duration: 0.25, ease: EASE }}
-                  className="group flex flex-col justify-between rounded-3xl border border-black/5 bg-white/80 p-6 shadow-sm transition-shadow duration-300 hover:border-tan/30 hover:shadow-lg"
-                >
-                  <div>
-                    <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-ink text-tan-light transition-colors duration-300 group-hover:bg-tan group-hover:text-cream">
-                      <Icon className="h-5 w-5" strokeWidth={1.8} />
-                    </span>
-                    <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.18em] text-tan-dark">
-                      {card.title}
-                    </p>
-                    {card.href ? (
-                      <a
-                        href={card.href}
-                        target={card.external ? '_blank' : undefined}
-                        rel={card.external ? 'noopener noreferrer' : undefined}
-                        className="mt-2 inline-flex items-start gap-1.5 text-sm font-semibold leading-relaxed text-ink transition-colors hover:text-tan-dark"
-                      >
-                        <span>{card.value}</span>
-                        {card.external && (
-                          <ExternalLink className="mt-1 h-3.5 w-3.5 shrink-0 text-tan" />
-                        )}
-                      </a>
-                    ) : (
-                      <p className="mt-2 text-sm font-semibold leading-relaxed text-ink">
-                        {card.value}
-                      </p>
-                    )}
-                  </div>
-                </motion.div>
-              );
-            })}
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Section 3: Contact Form & Section 4: Map and Location */}
-      <section className="pb-20 sm:pb-28">
-        <div className="container-x grid gap-10 lg:grid-cols-12 lg:items-start">
           {/* Contact Form */}
-          <Reveal className="lg:col-span-7">
+          <Reveal>
             <div className="rounded-3xl border border-black/5 bg-white/85 p-6 shadow-sm sm:p-9">
               <p className="eyebrow">Send an Enquiry</p>
               <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
@@ -545,9 +493,64 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
               </div>
             </div>
           </Reveal>
+        </div>
+      </section>
 
-          {/* Map & Location */}
-          <Reveal delay={0.12} className="lg:col-span-5">
+      {/* Section 3: Contact Information */}
+      <section className="pb-20 sm:pb-28">
+        <div className="container-x">
+          <motion.div
+            variants={reduce ? undefined : staggerParent(0.08)}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: '-60px' }}
+            className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4"
+          >
+            {infoCards.map((card) => {
+                const Icon = card.icon;
+                return (
+                  <motion.div
+                    key={card.title}
+                    variants={fadeUp(0, 22)}
+                    whileHover={reduce ? undefined : { y: -4 }}
+                    transition={{ duration: 0.25, ease: EASE }}
+                    className="group flex flex-col justify-between rounded-3xl border border-black/5 bg-white/80 p-6 shadow-sm transition-shadow duration-300 hover:border-tan/30 hover:shadow-lg"
+                  >
+                    <div>
+                      <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-ink text-tan-light transition-colors duration-300 group-hover:bg-tan group-hover:text-cream">
+                        <Icon className="h-5 w-5" strokeWidth={1.8} />
+                      </span>
+                      <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.18em] text-tan-dark">
+                        {card.title}
+                      </p>
+                      {card.href ? (
+                        <a
+                          href={card.href}
+                          target={card.external ? '_blank' : undefined}
+                          rel={card.external ? 'noopener noreferrer' : undefined}
+                          className="mt-2 inline-flex items-start gap-1.5 text-sm font-semibold leading-relaxed text-ink transition-colors hover:text-tan-dark"
+                        >
+                          <span>{card.value}</span>
+                          {card.external && (
+                            <ExternalLink className="mt-1 h-3.5 w-3.5 shrink-0 text-tan" />
+                          )}
+                        </a>
+                      ) : (
+                        <p className="mt-2 text-sm font-semibold leading-relaxed text-ink">
+                          {card.value}
+                        </p>
+                      )}
+                    </div>
+                  </motion.div>
+                );
+              })}
+          </motion.div>
+        </div>
+      </section>
+
+      <section className="pb-20 sm:pb-28">
+        <div className="container-x">
+          <Reveal>
             <div className="overflow-hidden rounded-3xl border border-black/5 bg-white/85 shadow-sm">
               <div className="p-6 sm:p-8">
                 <p className="eyebrow">Our Location</p>
@@ -567,7 +570,6 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
                   <ExternalLink className="h-3.5 w-3.5" strokeWidth={2} />
                 </a>
               </div>
-
               <div className="h-72 w-full border-t border-black/5 bg-cream-deep sm:h-80">
                 <iframe
                   title="SOLSTICE Footwear Location Map"

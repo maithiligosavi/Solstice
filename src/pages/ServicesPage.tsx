@@ -149,7 +149,7 @@ export default function ServicesPage({ onNavigate }: ServicesPageProps) {
       <div className="border-b border-black/5 bg-cream/95 py-3.5 backdrop-blur-sm">
         <div className="container-x">
           <Breadcrumb
-            items={[{ label: 'Home', path: '/' }, { label: 'Services' }]}
+            route="/services"
             onNavigate={onNavigate}
             className="mb-0"
           />
@@ -168,7 +168,7 @@ export default function ServicesPage({ onNavigate }: ServicesPageProps) {
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-ink/88 via-ink/60 to-ink/25"
+          className="absolute inset-0 bg-gradient-to-r from-ink/70 via-ink/35 to-ink/10"
         />
 
         <div className="container-x relative z-10">
@@ -180,19 +180,19 @@ export default function ServicesPage({ onNavigate }: ServicesPageProps) {
           >
             <motion.p
               variants={fadeUp(0, 20)}
-              className="text-[11px] font-semibold uppercase tracking-mega text-tan-light"
+              className="text-[11px] font-semibold uppercase tracking-mega text-cream [text-shadow:0_1px_8px_rgba(11,46,51,0.75)] sm:text-[13px] sm:leading-75"
             >
               Our Services &amp; Categories
             </motion.p>
             <motion.h1
               variants={fadeUp(0, 28)}
-              className="mt-4 font-display text-4xl font-bold leading-[1.06] tracking-tightest text-cream sm:text-5xl lg:text-7xl"
+              className="mt-4 font-display text-4xl font-bold leading-[1.06] tracking-tightest text-cream [text-shadow:0_2px_14px_rgba(11,46,51,0.8)] sm:text-5xl lg:text-7xl"
             >
               Footwear for Every Occasion.
             </motion.h1>
             <motion.p
               variants={fadeUp(0, 24)}
-              className="mt-6 max-w-2xl text-base leading-[1.7] text-cream/85 sm:text-lg"
+              className="mt-6 max-w-2xl text-base font-medium leading-[1.7] text-cream/95 [text-shadow:0_1px_8px_rgba(11,46,51,0.85)] sm:text-lg"
             >
               Explore versatile footwear solutions designed to complement
               different lifestyles, preferences and everyday needs.

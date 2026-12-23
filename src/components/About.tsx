@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowDown, Sparkles } from 'lucide-react';
+import { ArrowDown } from 'lucide-react';
 import Reveal from '@/components/Reveal';
 import SectionHeading from '@/components/SectionHeading';
 import { ABOUT_IMAGES, BRAND_NAME } from '@/data/content';
@@ -46,7 +46,7 @@ export default function About() {
 
           <div className="absolute -left-4 top-8 hidden rounded-2xl bg-ink px-5 py-4 shadow-lg lg:block">
             <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-mega text-tan-light">
-              <Sparkles className="h-3.5 w-3.5" strokeWidth={1.8} />
+              
               Crafted with intent
             </p>
           </div>
